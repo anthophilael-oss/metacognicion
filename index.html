@@ -52,6 +52,9 @@
         .check-item.checked { background-color: rgba(224,231,255,.7); }
         @media (prefers-reduced-motion: reduce) { .emotion-card.selected, .float-emoji, .pstar-on { animation:none; } }
 
+        @keyframes rec-pulse { 0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)} 70%{box-shadow:0 0 0 18px rgba(239,68,68,0)} 100%{box-shadow:0 0 0 0 rgba(239,68,68,0)} }
+        .reto-recording { animation: rec-pulse 1.5s infinite; background: linear-gradient(135deg,#ef4444,#dc2626) !important; border-color:#fecaca !important; }
+        @media (prefers-reduced-motion: reduce) { .reto-recording { animation:none; } }
     </style>
 </head>
 <body class="py-5 px-3 sm:px-5">
@@ -239,6 +242,13 @@
         <section class="mb-8 bg-emerald-50/80 rounded-2xl p-6 border-2 border-emerald-200">
             <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🚀</span><h2 class="text-xl sm:text-2xl font-bold text-emerald-950">4. MI RETO PARA MAÑANA (JUEVES DE ARTE)</h2></div>
             <p class="text-slate-900 text-lg font-bold leading-relaxed mb-4">- Mañana colorearé mi libro de la historia. El personaje o lugar que más ganas tengo de pintar es:</p>
+            <div class="no-print flex flex-wrap items-center gap-3 mb-4">
+                <button type="button" id="reto-mic-btn" onclick="toggleDictadoReto()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-display font-bold text-lg px-5 py-3 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer border-2 border-emerald-300">
+                    <span id="reto-mic-icon" class="text-2xl">🎙️</span>
+                    <span id="reto-mic-text">Hablar para escribir</span>
+                </button>
+                <p id="reto-mic-status" class="text-base font-extrabold text-emerald-800 min-h-[1.5rem]">Toca el botón, di en voz alta tu respuesta y se escribirá solita.</p>
+            </div>
             <div class="space-y-5 pt-1 pb-2">
                 <input type="text" id="input-reto-1" placeholder="Escribe aquí el personaje o lugar que quieres pintar..." class="interactive-input w-full text-lg border-emerald-500">
                 <input type="text" id="input-reto-2" placeholder="" class="interactive-input w-full text-lg border-emerald-500">
@@ -458,6 +468,7 @@
         }
 
         function limpiarFicha() {
+            if (typeof retoRec !== 'undefined' && retoRec && retoGrabando) retoRec.stop();
             document.querySelectorAll('input[type="text"]').forEach(inp => inp.value = '');
             document.querySelectorAll('.emotion-card').forEach(c => {
                 c.classList.remove('selected');
@@ -670,6 +681,55 @@
         });
         updateProgress();
 
+
+        // ===== Dictado por voz para "Mi reto para mañana" =====
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let retoRec = null, retoGrabando = false;
+        function retoUI(on) {
+            retoGrabando = on;
+            document.getElementById('reto-mic-btn').classList.toggle('reto-recording', on);
+            document.getElementById('reto-mic-icon').textContent = on ? '⏹️' : '🎙️';
+            document.getElementById('reto-mic-text').textContent = on ? 'Escuchando... (toca para parar)' : 'Hablar para escribir';
+        }
+        function retoEstado(t) { document.getElementById('reto-mic-status').textContent = t; }
+        if (SR) {
+            retoRec = new SR();
+            retoRec.lang = 'es-PE';
+            retoRec.interimResults = true;
+            retoRec.continuous = false;
+            retoRec.maxAlternatives = 1;
+            retoRec.onstart = () => { retoUI(true); retoEstado('¡Habla ahora! Di el personaje o lugar que quieres pintar...'); sfx.mic(); };
+            retoRec.onresult = (ev) => {
+                let t = '';
+                for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+                t = t.replace(/\.$/, '').trim();
+                if (t) document.getElementById('input-reto-1').value = t.charAt(0).toUpperCase() + t.slice(1);
+            };
+            retoRec.onerror = (ev) => {
+                if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') retoEstado('Permite el uso del micrófono o escribe tu respuesta en la línea.');
+                else if (ev.error === 'no-speech') retoEstado('No escuché ningún sonido. Toca el botón e inténtalo otra vez.');
+                else retoEstado('No pude escucharte. Puedes escribir tu respuesta en la línea.');
+                retoUI(false);
+            };
+            retoRec.onend = () => {
+                retoUI(false);
+                if (document.getElementById('input-reto-1').value.trim()) {
+                    retoEstado('¡Listo! Tu respuesta se escribió. Si quieres, puedes corregirla o agregar más abajo.');
+                    sfx.hello(); burstFrom(document.getElementById('input-reto-1'), 25);
+                    mostrarMensaje('🎙️ ' + rnd(PRAISE));
+                    updateProgress();
+                }
+            };
+        }
+        function toggleDictadoReto() {
+            if (!retoRec) {
+                retoEstado('Tu navegador no permite dictar con la voz. Escribe tu respuesta en la línea.');
+                document.getElementById('input-reto-1').focus();
+                return;
+            }
+            if (retoGrabando) { retoRec.stop(); return; }
+            try { retoRec.start(); } catch (e) { console.error(e); }
+        }
     </script>
 </body>
 </html>
