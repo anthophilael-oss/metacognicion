@@ -4,216 +4,61 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ficha de Mi Viaje Lector: Cine y Música</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Librería html2pdf para descarga directa de PDF sin bloqueos de iframe -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <!-- Google Fonts: Fredoka (amigable para primaria) y Nunito (alta legibilidad) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-    
     <style>
-        /* Configuración base con tipografía ampliada para máxima nitidez en iframe de Canvas */
-        html {
-            font-size: 19px;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        body {
-            font-family: 'Nunito', sans-serif;
-            background-color: #f0f4f8;
-            color: #0f172a;
-            line-height: 1.7;
-        }
-
-        h1, h2, h3, .font-display {
-            font-family: 'Fredoka', sans-serif;
-        }
-
-        /* Hoja amplia en pantalla para evitar textos apretados dentro del iframe de Canvas */
-        .page-sheet {
-            width: 100%;
-            max-width: 960px;
-            min-height: 279.4mm;
-            background-color: #ffffff;
-            margin: 0 auto;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Modo compacto exclusivo al exportar PDF para que quepa nítido en hoja Carta */
-        .pdf-export-mode {
-            max-width: 215.9mm !important;
-            padding: 20px 28px !important;
-        }
-
-        /* Inputs interactivos integrados en el diseño */
-        .interactive-input {
-            background: transparent;
-            border: none;
-            border-bottom: 2.5px dashed #64748b;
-            outline: none;
-            font-family: 'Nunito', sans-serif;
-            font-weight: 800;
-            color: #1e3a8a;
-            padding: 2px 8px;
-            transition: border-color 0.2s, background-color 0.2s;
-        }
-        .interactive-input:focus {
-            border-bottom-color: #4f46e5;
-            background-color: rgba(238, 242, 255, 0.7);
-            border-radius: 6px 6px 0 0;
-        }
-
-        /* Tarjetas de emociones interactivas */
-        .emotion-card {
-            cursor: pointer;
-            transition: all 0.2s ease;
-            user-select: none;
-        }
-        .emotion-card:hover {
-            transform: translateY(-2px);
-            border-color: #38bdf8;
-        }
-        .emotion-card.selected {
-            background-color: #e0f2fe;
-            border-color: #0284c7;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
-            transform: scale(1.03);
-        }
-
-        /* Casillas de verificación interactivas ampliadas */
-        .check-item {
-            cursor: pointer;
-            user-select: none;
-            transition: background-color 0.15s;
-            border-radius: 0.85rem;
-            padding: 6px 10px;
-            margin-left: -10px;
-        }
-        .check-item:hover {
-            background-color: rgba(255, 255, 255, 0.8);
-        }
-        .checkbox-box {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
-            border: 3px solid #334155;
-            border-radius: 8px;
-            background-color: #ffffff;
-            flex-shrink: 0;
-            margin-top: 2px;
-            transition: all 0.2s ease;
-            font-size: 18px;
-            font-weight: 800;
-            color: transparent;
-        }
-        .check-item.checked .checkbox-box {
-            background-color: #4f46e5;
-            border-color: #4f46e5;
-            color: #ffffff;
-        }
-
-        /* Estrellas interactivas ampliadas */
-        .star-btn {
-            cursor: pointer;
-            background: none;
-            border: none;
-            padding: 3px;
-            transition: transform 0.15s;
-        }
-        .star-btn:hover {
-            transform: scale(1.18);
-        }
-        .star-outline {
-            width: 44px;
-            height: 44px;
-            fill: #ffffff;
-            stroke: #f59e0b;
-            stroke-width: 2.3;
-            transition: fill 0.2s, transform 0.2s;
-        }
-        .star-btn.active .star-outline {
-            fill: #fbbf24;
-            stroke: #d97706;
-        }
-
-        /* Elementos arrastrables y seleccionables para la escena favorita */
-        .scene-sticker {
-            cursor: grab;
-            user-select: none;
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-        .scene-sticker:active {
-            cursor: grabbing;
-            transform: scale(0.95);
-        }
-        .drop-zone-active {
-            background-color: #f0f9ff !important;
-            border-color: #0284c7 !important;
-            box-shadow: inset 0 0 0 3px rgba(14, 165, 233, 0.25);
-        }
-        .placed-sticker {
-            position: absolute;
-            cursor: move;
-            user-select: none;
-            touch-action: none;
-            transition: transform 0.1s;
-        }
-        .placed-sticker:hover .remove-sticker-btn {
-            opacity: 1;
-        }
-        .remove-sticker-btn {
-            opacity: 0;
-            transition: opacity 0.15s;
-        }
-
-        /* Fondo sutil decorativo */
-        .bg-pattern {
-            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-
-        /* Reglas estrictas para impresión y exportación a PDF */
+        html { font-size: 19px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+        body { font-family: 'Nunito', sans-serif; background-color: #f0f4f8; color: #0f172a; line-height: 1.7; }
+        h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+        .page-sheet { width: 100%; max-width: 960px; min-height: 279.4mm; background-color: #ffffff; margin: 0 auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04); position: relative; overflow: hidden; }
+        .pdf-export-mode { max-width: 215.9mm !important; padding: 20px 28px !important; }
+        .interactive-input { background: transparent; border: none; border-bottom: 2.5px dashed #64748b; outline: none; font-family: 'Nunito', sans-serif; font-weight: 800; color: #1e3a8a; padding: 2px 8px; transition: border-color 0.2s, background-color 0.2s; }
+        .interactive-input:focus { border-bottom-color: #4f46e5; background-color: rgba(238,242,255,0.7); border-radius: 6px 6px 0 0; }
+        .emotion-card { cursor: pointer; transition: all 0.2s ease; user-select: none; }
+        .emotion-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+        .emotion-card.selected { background-color: #e0f2fe; border-color: #0284c7; box-shadow: 0 4px 12px rgba(2,132,199,0.22); transform: scale(1.03); }
+        .check-item { cursor: pointer; user-select: none; transition: background-color 0.15s; border-radius: 0.85rem; padding: 6px 10px; margin-left: -10px; }
+        .check-item:hover { background-color: rgba(255,255,255,0.8); }
+        .checkbox-box { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 3px solid #334155; border-radius: 8px; background-color: #ffffff; flex-shrink: 0; margin-top: 2px; transition: all 0.2s ease; font-size: 18px; font-weight: 800; color: transparent; }
+        .check-item.checked .checkbox-box { background-color: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+        .star-btn { cursor: pointer; background: none; border: none; padding: 3px; transition: transform 0.15s; }
+        .star-btn:hover { transform: scale(1.18); }
+        .star-outline { width: 44px; height: 44px; fill: #ffffff; stroke: #f59e0b; stroke-width: 2.3; transition: fill 0.2s, transform 0.2s; }
+        .star-btn.active .star-outline { fill: #fbbf24; stroke: #d97706; }
+        .scene-sticker { cursor: grab; user-select: none; transition: transform 0.15s, box-shadow 0.15s; }
+        .scene-sticker:active { cursor: grabbing; transform: scale(0.95); }
+        .drop-zone-active { background-color: #f0f9ff !important; border-color: #0284c7 !important; box-shadow: inset 0 0 0 3px rgba(14,165,233,0.25); }
+        .placed-sticker { position: absolute; cursor: move; user-select: none; touch-action: none; transition: transform 0.1s; }
+        .placed-sticker:hover .remove-sticker-btn { opacity: 1; }
+        .remove-sticker-btn { opacity: 0; transition: opacity 0.15s; }
+        .bg-pattern { background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 20px 20px; }
         @media print {
-            @page {
-                size: letter portrait;
-                margin: 10mm;
-            }
-            html {
-                font-size: 15px !important;
-            }
-            body {
-                background-color: #ffffff !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
-            .no-print {
-                display: none !important;
-            }
-            .page-sheet {
-                box-shadow: none !important;
-                margin: 0 !important;
-                max-width: 100% !important;
-                width: 100% !important;
-                min-height: auto !important;
-                border: none !important;
-                padding: 0 !important;
-            }
+            @page { size: letter portrait; margin: 10mm; }
+            html { font-size: 15px !important; }
+            body { background-color: #ffffff !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .no-print { display: none !important; }
+            .page-sheet { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; width: 100% !important; min-height: auto !important; border: none !important; padding: 0 !important; }
         }
+        @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.09)} 100%{transform:scale(1.02)} }
+        .emotion-card.selected { animation: pop .35s ease-out; }
+        @keyframes float-up { 0%{opacity:1; transform:translate(-50%,0) scale(.6)} 100%{opacity:0; transform:translate(-50%,-90px) scale(1.6)} }
+        .float-emoji { position:fixed; z-index:70; pointer-events:none; font-size:2rem; animation: float-up 1s ease-out forwards; }
+        @keyframes star-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+        .pstar-on { animation: star-bounce .5s ease-out; }
+        .pstar-off { filter:grayscale(1); opacity:.35; }
+        .check-item.checked { background-color: rgba(224,231,255,.7); }
+        @media (prefers-reduced-motion: reduce) { .emotion-card.selected, .float-emoji, .pstar-on { animation:none; } }
+
     </style>
 </head>
 <body class="py-5 px-3 sm:px-5">
 
-    <!-- Barra de acciones superior (No aparece en el PDF) -->
-    <div class="no-print max-w-[960px] mx-auto mb-6 bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <canvas id="confetti-canvas" class="no-print" style="position:fixed;inset:0;pointer-events:none;z-index:60"></canvas>
+
+    <div class="no-print max-w-[960px] mx-auto mb-4 bg-white p-4 sm:p-5 rounded-2xl shadow-md border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-3">
             <span class="text-3xl">✨</span>
             <div>
@@ -222,32 +67,29 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
-            <button type="button" onclick="limpiarFicha()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-display font-bold px-4 py-3 rounded-xl transition-all text-base cursor-pointer">
-                🔄 Reiniciar
-            </button>
+            <button type="button" onclick="limpiarFicha()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-display font-bold px-4 py-3 rounded-xl transition-all text-base cursor-pointer">🔄 Reiniciar</button>
             <button id="btn-download-pdf" onclick="descargarPDF()" class="bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-display font-bold px-6 py-3 rounded-xl shadow-lg shadow-indigo-200 transition-all flex items-center justify-center gap-2 text-base cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                 <span id="btn-text">Descargar PDF con Respuestas</span>
             </button>
         </div>
     </div>
 
-    <!-- Mensaje de estado flotante -->
+    <div class="no-print sticky top-2 z-40 max-w-[960px] mx-auto mb-6 bg-white/95 border-2 border-indigo-300 rounded-2xl shadow-lg px-4 py-3 flex items-center gap-3">
+        <div class="flex-1">
+            <div class="flex justify-between font-display font-bold text-slate-900 text-base"><span id="progress-text">¡Empieza tu aventura!</span><span id="progress-count">0/5</span></div>
+            <div class="h-3.5 bg-indigo-100 rounded-full overflow-hidden border border-indigo-200 mt-1"><div id="progress-fill" class="h-full bg-gradient-to-r from-indigo-500 to-amber-400 transition-all duration-500" style="width:0%"></div></div>
+            <div id="progress-stars" class="flex gap-3 mt-1 text-2xl"></div>
+        </div>
+        <button type="button" id="sound-btn" onclick="toggleSound()" aria-label="Activar o silenciar sonido" class="text-2xl bg-slate-100 hover:bg-slate-200 rounded-xl px-3 py-2 cursor-pointer">🔊</button>
+    </div>
+
     <div id="status-toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-800 text-white px-5 py-3.5 rounded-xl shadow-xl text-base font-bold transition-all"></div>
 
-    <!-- HOJA DE LA FICHA -->
     <main id="ficha-pdf" class="page-sheet rounded-3xl border-2 border-slate-200 p-6 sm:p-10 bg-pattern">
         <header class="text-center border-b-2 border-dashed border-indigo-200 pb-6 mb-7">
-            <div class="inline-flex items-center justify-center gap-2 bg-indigo-50 text-indigo-800 px-5 py-1.5 rounded-full text-base font-extrabold tracking-wide mb-3 border border-indigo-200">
-                <span>🎬</span> Método Luna Lectora 5D | Primaria <span>🎵</span>
-            </div>
-            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-snug">
-                FICHA DE MI VIAJE LECTOR: <span class="text-indigo-600">CINE Y MÚSICA</span>
-            </h1>
-
-            <!-- Datos del estudiante interactivos -->
+            <div class="inline-flex items-center justify-center gap-2 bg-indigo-50 text-indigo-800 px-5 py-1.5 rounded-full text-base font-extrabold tracking-wide mb-3 border border-indigo-200"><span>🎬</span> Método Luna Lectora 5D | Primaria <span>🎵</span></div>
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-snug">FICHA DE MI VIAJE LECTOR: <span class="text-indigo-600">CINE Y MÚSICA</span></h1>
             <div class="mt-7 grid grid-cols-1 sm:grid-cols-12 gap-y-5 gap-x-4 text-left text-lg font-extrabold text-slate-800">
                 <div class="sm:col-span-7 flex items-end gap-2">
                     <label for="input-nombre" class="whitespace-nowrap">Mi nombre:</label>
@@ -255,10 +97,8 @@
                 </div>
                 <div class="sm:col-span-5 flex items-end gap-1.5">
                     <span class="whitespace-nowrap">Fecha:</span>
-                    <input id="input-dia" type="text" maxlength="2" placeholder="DD" class="interactive-input w-12 text-center text-lg">
-                    <span>/</span>
-                    <input id="input-mes" type="text" maxlength="2" placeholder="MM" class="interactive-input w-12 text-center text-lg">
-                    <span>/</span>
+                    <input id="input-dia" type="text" maxlength="2" placeholder="DD" class="interactive-input w-12 text-center text-lg"><span>/</span>
+                    <input id="input-mes" type="text" maxlength="2" placeholder="MM" class="interactive-input w-12 text-center text-lg"><span>/</span>
                     <input id="input-anio" type="text" maxlength="4" placeholder="AAAA" class="interactive-input w-20 text-center text-lg">
                 </div>
                 <div class="sm:col-span-12 flex items-end gap-2 pt-1">
@@ -268,18 +108,9 @@
             </div>
         </header>
 
-        <!-- SECCIÓN 1: ¿CÓMO ME SENTÍ HOY? -->
         <section class="mb-8 bg-sky-50/80 rounded-2xl p-6 border-2 border-sky-200">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="text-3xl">🎨</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-sky-950">1. ¿CÓMO ME SENTÍ HOY? (Sistema del Yo)</h2>
-            </div>
-            
-            <p class="text-slate-800 text-lg font-bold mb-5 leading-relaxed">
-                Marca o colorea la carita que muestra cómo te sentiste al ver el video-cuento y escuchar la música:
-            </p>
-
-            <!-- 4 Caritas interactivas -->
+            <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🎨</span><h2 class="text-xl sm:text-2xl font-bold text-sky-950">1. ¿CÓMO ME SENTÍ HOY? (Sistema del Yo)</h2></div>
+            <p class="text-slate-800 text-lg font-bold mb-5 leading-relaxed">Marca o colorea la carita que muestra cómo te sentiste al ver el video-cuento y escuchar la música:</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-7" id="emotions-container">
                 <div onclick="seleccionarEmocion(this)" class="emotion-card bg-white rounded-2xl p-4 border-2 border-sky-200 flex flex-col items-center justify-center text-center shadow-sm">
                     <span class="text-5xl mb-2">😊</span>
@@ -302,64 +133,31 @@
                     <span class="emotion-mark text-sky-800 font-mono text-lg font-extrabold tracking-widest">( &nbsp;&nbsp;&nbsp; )</span>
                 </div>
             </div>
-
-            <!-- Recuadro interactivo para elegir o arrastrar escena favorita -->
             <div>
-                <p class="text-slate-900 text-lg font-bold mb-3 leading-relaxed">
-                    - Lo que más me gustó del video de 30 segundos fue: <span class="text-slate-700 font-semibold">(Dibuja en el recuadro tu escena favorita)</span>
-                </p>
-
-                <!-- Paleta de opciones para elegir con un clic o arrastrar al recuadro -->
+                <p class="text-slate-900 text-lg font-bold mb-3 leading-relaxed">- Lo que más me gustó del video de 30 segundos fue: <span class="text-slate-700 font-semibold">(Dibuja en el recuadro tu escena favorita)</span></p>
                 <div class="no-print bg-white border border-sky-200 rounded-2xl p-4 mb-4">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <span class="text-sm font-extrabold text-sky-900">✨ Elige o arrastra elementos al recuadro para armar tu escena:</span>
-                        <button type="button" onclick="limpiarEscena()" class="text-sm font-bold text-rose-700 hover:text-rose-800 bg-rose-50 px-3 py-1.5 rounded-lg cursor-pointer">
-                            Limpiar recuadro
-                        </button>
+                        <button type="button" onclick="limpiarEscena()" class="text-sm font-bold text-rose-700 hover:text-rose-800 bg-rose-50 px-3 py-1.5 rounded-lg cursor-pointer">Limpiar recuadro</button>
                     </div>
                     <div class="flex flex-wrap gap-2.5" id="sticker-palette">
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🦸‍♂️', 'Los personajes')" data-emoji="🦸‍♂️" data-label="Los personajes" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">🦸‍♂️</span> Los personajes
-                        </button>
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🏰', 'El lugar mágico')" data-emoji="🏰" data-label="El lugar mágico" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">🏰</span> El lugar mágico
-                        </button>
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('⚡', 'La aventura')" data-emoji="⚡" data-label="La aventura" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">⚡</span> La aventura
-                        </button>
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🎵', 'La música')" data-emoji="🎵" data-label="La música" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">🎵</span> La música
-                        </button>
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🐾', 'Los animales')" data-emoji="🐾" data-label="Los animales" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">🐾</span> Los animales
-                        </button>
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🌈', 'El final feliz')" data-emoji="🌈" data-label="El final feliz" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">🌈</span> El final feliz
-                        </button>
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🌲', 'El bosque')" data-emoji="🌲" data-label="El bosque" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">🌲</span> El bosque
-                        </button>
-                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('✨', 'La magia')" data-emoji="✨" data-label="La magia" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800">
-                            <span class="text-xl">✨</span> La magia
-                        </button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🦸‍♂️', 'Los personajes')" data-emoji="🦸‍♂️" data-label="Los personajes" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">🦸‍♂️</span> Los personajes</button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🏰', 'El lugar mágico')" data-emoji="🏰" data-label="El lugar mágico" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">🏰</span> El lugar mágico</button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('⚡', 'La aventura')" data-emoji="⚡" data-label="La aventura" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">⚡</span> La aventura</button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🎵', 'La música')" data-emoji="🎵" data-label="La música" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">🎵</span> La música</button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🐾', 'Los animales')" data-emoji="🐾" data-label="Los animales" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">🐾</span> Los animales</button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🌈', 'El final feliz')" data-emoji="🌈" data-label="El final feliz" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">🌈</span> El final feliz</button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('🌲', 'El bosque')" data-emoji="🌲" data-label="El bosque" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">🌲</span> El bosque</button>
+                        <button type="button" draggable="true" ondragstart="iniciarArrastre(event)" onclick="agregarElementoEscena('✨', 'La magia')" data-emoji="✨" data-label="La magia" class="scene-sticker flex items-center gap-2 bg-sky-50 hover:bg-sky-100 border border-sky-200 px-3 py-2 rounded-xl text-sm font-extrabold text-slate-800"><span class="text-xl">✨</span> La magia</button>
                     </div>
                 </div>
-
-                <!-- Lienzo de escena favorita -->
-                <div id="scene-canvas-box" 
-                     ondragover="permitirSoltar(event)" 
-                     ondragleave="salirSoltar(event)" 
-                     ondrop="soltarElemento(event)"
-                     class="relative w-full h-60 bg-white border-2 border-dashed border-sky-400 rounded-2xl overflow-hidden transition-all">
-                    
+                <div id="scene-canvas-box" ondragover="permitirSoltar(event)" ondragleave="salirSoltar(event)" ondrop="soltarElemento(event)" class="relative w-full h-60 bg-white border-2 border-dashed border-sky-400 rounded-2xl overflow-hidden transition-all">
                     <canvas id="freehand-canvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
                     <div id="placed-stickers-layer" class="absolute inset-0 pointer-events-none"></div>
-
                     <div id="scene-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-5 pointer-events-none">
                         <span class="text-3xl mb-1.5 opacity-70">🖼️</span>
                         <span class="text-sm sm:text-base text-sky-600 font-bold">Haz clic o arrastra aquí las opciones de arriba, o dibuja con tu dedo/mouse</span>
                     </div>
-
                     <div class="absolute bottom-2.5 left-3 right-3 flex items-center gap-2 bg-white/95 px-3.5 py-1.5 rounded-xl border border-sky-200">
                         <span class="text-sm font-extrabold text-sky-800 whitespace-nowrap">Mi escena:</span>
                         <input type="text" id="scene-description" placeholder="Escribe aquí qué pasó en tu escena favorita..." class="w-full text-sm sm:text-base font-bold text-slate-800 bg-transparent outline-none">
@@ -368,17 +166,9 @@
             </div>
         </section>
 
-        <!-- SECCIÓN 2: MIS SENTIDOS EN LA HISTORIA -->
-        <section class="mb-8 bg-amber-50/80 rounded-2xl p-6 border-2 border-amber-200">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="text-3xl">🎧</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-amber-950">2. MIS SENTIDOS EN LA HISTORIA (Procesamiento Visual y Auditivo)</h2>
-            </div>
-
-            <p class="text-slate-800 text-lg font-bold mb-4 leading-relaxed">
-                Marca con un check (✔️) lo que te ayudó a descubrir el video y la música:
-            </p>
-
+        <section id="sec-sentidos" class="mb-8 bg-amber-50/80 rounded-2xl p-6 border-2 border-amber-200">
+            <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🎧</span><h2 class="text-xl sm:text-2xl font-bold text-amber-950">2. MIS SENTIDOS EN LA HISTORIA (Procesamiento Visual y Auditivo)</h2></div>
+            <p class="text-slate-800 text-lg font-bold mb-4 leading-relaxed">Marca con un check (✔️) lo que te ayudó a descubrir el video y la música:</p>
             <ul class="space-y-3.5 text-slate-900 text-lg font-semibold">
                 <li onclick="toggleCheck(this)" class="check-item flex items-start gap-3.5">
                     <span class="checkbox-box" aria-hidden="true">✔️</span>
@@ -395,177 +185,121 @@
             </ul>
         </section>
 
-        <!-- SECCIÓN 3: MI PENSAMIENTO LECTOR -->
         <section class="mb-8 bg-purple-50/80 rounded-2xl p-6 border-2 border-purple-200">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="text-3xl">🧠</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-purple-950">3. MI PENSAMIENTO LECTOR (Metacognición - Nivel 5)</h2>
-            </div>
-
-            <!-- Subpregunta A: Estrellas interactivas -->
+            <div class="flex items-center gap-3 mb-4"><span class="text-3xl">🧠</span><h2 class="text-xl sm:text-2xl font-bold text-purple-950">3. MI PENSAMIENTO LECTOR (Metacognición - Nivel 5)</h2></div>
             <div class="mb-7 bg-white/90 p-5 rounded-2xl border border-purple-200">
-                <p class="font-extrabold text-slate-900 text-lg mb-3 leading-relaxed">
-                    A. ¿Qué tan bien entendí la historia hoy? <span class="font-semibold text-slate-700">(Pinta las estrellas que representan tu comprensión)</span>
-                </p>
+                <p class="font-extrabold text-slate-900 text-lg mb-3 leading-relaxed">A. ¿Qué tan bien entendí la historia hoy? <span class="font-semibold text-slate-700">(Pinta las estrellas que representan tu comprensión)</span></p>
                 <div class="flex flex-wrap items-center gap-4 my-2">
                     <div class="flex items-center gap-2" id="stars-container" aria-label="5 estrellas para colorear">
-                        <button type="button" onclick="calificarEstrellas(1)" class="star-btn" aria-label="1 estrella">
-                            <svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </button>
-                        <button type="button" onclick="calificarEstrellas(2)" class="star-btn" aria-label="2 estrellas">
-                            <svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </button>
-                        <button type="button" onclick="calificarEstrellas(3)" class="star-btn" aria-label="3 estrellas">
-                            <svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </button>
-                        <button type="button" onclick="calificarEstrellas(4)" class="star-btn" aria-label="4 estrellas">
-                            <svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </button>
-                        <button type="button" onclick="calificarEstrellas(5)" class="star-btn" aria-label="5 estrellas">
-                            <svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        </button>
+                        <button type="button" onclick="calificarEstrellas(1)" class="star-btn" aria-label="1 estrella"><svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button type="button" onclick="calificarEstrellas(2)" class="star-btn" aria-label="2 estrellas"><svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button type="button" onclick="calificarEstrellas(3)" class="star-btn" aria-label="3 estrellas"><svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button type="button" onclick="calificarEstrellas(4)" class="star-btn" aria-label="4 estrellas"><svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button type="button" onclick="calificarEstrellas(5)" class="star-btn" aria-label="5 estrellas"><svg class="star-outline" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
                     </div>
-                    <span class="text-base text-slate-700 font-bold">
-                        (1 estrella = me costó un poco | 5 estrellas = ¡entendí todo super bien!)
-                    </span>
+                    <span class="text-base text-slate-700 font-bold">(1 estrella = me costó un poco | 5 estrellas = ¡entendí todo super bien!)</span>
                 </div>
             </div>
-
-            <!-- Subpregunta B -->
             <div class="mb-7">
-                <p class="font-extrabold text-slate-900 text-lg mb-3 leading-relaxed">
-                    B. ¿Qué hice cuando escuché la banda sonora de 3 minutos? <span class="font-semibold text-slate-700">(Marca una)</span>
-                </p>
+                <p class="font-extrabold text-slate-900 text-lg mb-3 leading-relaxed">B. ¿Qué hice cuando escuché la banda sonora de 3 minutos? <span class="font-semibold text-slate-700">(Marca una)</span></p>
                 <ul class="space-y-3.5 text-slate-900 text-lg font-semibold pl-1" id="pregunta-3b">
-                    <li onclick="toggleRadioCheck(this, 'pregunta-3b')" class="check-item flex items-start gap-3.5">
-                        <span class="checkbox-box" aria-hidden="true">✔️</span>
-                        <span class="leading-relaxed">Cerré los ojos e imaginé la película en mi mente.</span>
-                    </li>
-                    <li onclick="toggleRadioCheck(this, 'pregunta-3b')" class="check-item flex items-start gap-3.5">
-                        <span class="checkbox-box" aria-hidden="true">✔️</span>
-                        <span class="leading-relaxed">Miré las imágenes de mi libro mientras sonaba la música.</span>
-                    </li>
-                    <li onclick="toggleRadioCheck(this, 'pregunta-3b')" class="check-item flex items-start gap-3.5">
-                        <span class="checkbox-box" aria-hidden="true">✔️</span>
-                        <span class="leading-relaxed">Tarareé la música con mi familia.</span>
-                    </li>
+                <li onclick="toggleRadioCheck(this, 'pregunta-3b')" class="check-item flex items-start gap-3.5">
+                    <span class="checkbox-box" aria-hidden="true">✔️</span>
+                    <span class="leading-relaxed">Cerré los ojos e imaginé la película en mi mente.</span>
+                </li>
+                <li onclick="toggleRadioCheck(this, 'pregunta-3b')" class="check-item flex items-start gap-3.5">
+                    <span class="checkbox-box" aria-hidden="true">✔️</span>
+                    <span class="leading-relaxed">Miré las imágenes de mi libro mientras sonaba la música.</span>
+                </li>
+                <li onclick="toggleRadioCheck(this, 'pregunta-3b')" class="check-item flex items-start gap-3.5">
+                    <span class="checkbox-box" aria-hidden="true">✔️</span>
+                    <span class="leading-relaxed">Tarareé la música con mi familia.</span>
+                </li>
                 </ul>
             </div>
-
-            <!-- Subpregunta C -->
             <div>
-                <p class="font-extrabold text-slate-900 text-lg mb-3 leading-relaxed">
-                    C. Si algo de la historia no me quedó claro, ¿qué puedo hacer?
-                </p>
+                <p class="font-extrabold text-slate-900 text-lg mb-3 leading-relaxed">C. Si algo de la historia no me quedó claro, ¿qué puedo hacer?</p>
                 <ul class="space-y-3.5 text-slate-900 text-lg font-semibold pl-1">
-                    <li onclick="toggleCheck(this)" class="check-item flex items-start gap-3.5">
-                        <span class="checkbox-box" aria-hidden="true">✔️</span>
-                        <span class="leading-relaxed">Volver a escuchar la voz limpia en MP3.</span>
-                    </li>
-                    <li onclick="toggleCheck(this)" class="check-item flex items-start gap-3.5">
-                        <span class="checkbox-box" aria-hidden="true">✔️</span>
-                        <span class="leading-relaxed">Mirar con atención los dibujos.</span>
-                    </li>
-                    <li onclick="toggleCheck(this)" class="check-item flex items-start gap-3.5">
-                        <span class="checkbox-box" aria-hidden="true">✔️</span>
-                        <span class="leading-relaxed">Preguntarle a mi mamá, papá o profe.</span>
-                    </li>
+                <li onclick="toggleCheck(this)" class="check-item flex items-start gap-3.5">
+                    <span class="checkbox-box" aria-hidden="true">✔️</span>
+                    <span class="leading-relaxed">Volver a escuchar la voz limpia en MP3.</span>
+                </li>
+                <li onclick="toggleCheck(this)" class="check-item flex items-start gap-3.5">
+                    <span class="checkbox-box" aria-hidden="true">✔️</span>
+                    <span class="leading-relaxed">Mirar con atención los dibujos.</span>
+                </li>
+                <li onclick="toggleCheck(this)" class="check-item flex items-start gap-3.5">
+                    <span class="checkbox-box" aria-hidden="true">✔️</span>
+                    <span class="leading-relaxed">Preguntarle a mi mamá, papá o profe.</span>
+                </li>
                 </ul>
             </div>
         </section>
 
-        <!-- SECCIÓN 4: MI RETO PARA MAÑANA -->
         <section class="mb-8 bg-emerald-50/80 rounded-2xl p-6 border-2 border-emerald-200">
-            <div class="flex items-center gap-3 mb-3">
-                <span class="text-3xl">🚀</span>
-                <h2 class="text-xl sm:text-2xl font-bold text-emerald-950">4. MI RETO PARA MAÑANA (JUEVES DE ARTE)</h2>
-            </div>
-
-            <p class="text-slate-900 text-lg font-bold leading-relaxed mb-4">
-                - Mañana colorearé mi libro de la historia. El personaje o lugar que más ganas tengo de pintar es:
-            </p>
-            
-            <!-- Líneas interactivas para escribir la respuesta -->
+            <div class="flex items-center gap-3 mb-3"><span class="text-3xl">🚀</span><h2 class="text-xl sm:text-2xl font-bold text-emerald-950">4. MI RETO PARA MAÑANA (JUEVES DE ARTE)</h2></div>
+            <p class="text-slate-900 text-lg font-bold leading-relaxed mb-4">- Mañana colorearé mi libro de la historia. El personaje o lugar que más ganas tengo de pintar es:</p>
             <div class="space-y-5 pt-1 pb-2">
                 <input type="text" id="input-reto-1" placeholder="Escribe aquí el personaje o lugar que quieres pintar..." class="interactive-input w-full text-lg border-emerald-500">
                 <input type="text" id="input-reto-2" placeholder="" class="interactive-input w-full text-lg border-emerald-500">
             </div>
         </section>
 
-        <!-- SECCIÓN DOCENTE / PADRE DE FAMILIA -->
         <footer class="bg-slate-100 rounded-2xl p-6 border-2 border-slate-300 text-slate-800">
-            <div class="flex items-center gap-2.5 mb-3">
-                <span class="text-2xl">💡</span>
-                <h3 class="font-display font-bold text-slate-900 text-lg sm:text-xl">
-                    Orientaciones para el Docente o Padre de Familia (Andamiaje LTM)
-                </h3>
-            </div>
+            <div class="flex items-center gap-2.5 mb-3"><span class="text-2xl">💡</span><h3 class="font-display font-bold text-slate-900 text-lg sm:text-xl">Orientaciones para el Docente o Padre de Familia (Andamiaje LTM)</h3></div>
             <ol class="list-decimal list-inside space-y-3.5 text-base sm:text-lg leading-relaxed">
-                <li>
-                    <strong class="text-slate-950">Lectura Acompañada:</strong> Lee las preguntas en voz alta haciendo pausas para que el niño marque o coloree sus respuestas.
-                </li>
-                <li>
-                    <strong class="text-slate-950">Sin Juicio de Error:</strong> En la metacognición no hay "respuestas correctas o incorrectas"; el objetivo es que el niño tome conciencia de su propio proceso de atención y comprensión.
-                </li>
-                <li>
-                    <strong class="text-slate-950">Expansión Oral:</strong> Al finalizar la ficha, hazle una pregunta abierta: <em>"¿Qué instrumento o sonido de la música te hizo pensar en el problema del cuento?"</em> para promover el pensamiento reflexivo.
-                </li>
+                <li><strong class="text-slate-950">Lectura Acompañada:</strong> Lee las preguntas en voz alta haciendo pausas para que el niño marque o coloree sus respuestas.</li>
+                <li><strong class="text-slate-950">Sin Juicio de Error:</strong> En la metacognición no hay "respuestas correctas o incorrectas"; el objetivo es que el niño tome conciencia de su propio proceso de atención y comprensión.</li>
+                <li><strong class="text-slate-950">Expansión Oral:</strong> Al finalizar la ficha, hazle una pregunta abierta: <em>"¿Qué instrumento o sonido de la música te hizo pensar en el problema del cuento?"</em> para promover el pensamiento reflexivo.</li>
             </ol>
         </footer>
     </main>
 
     <script>
-        // --- 1. INTERACTIVIDAD DE EMOCIONES ---
         function seleccionarEmocion(card) {
             const todas = document.querySelectorAll('#emotions-container .emotion-card');
             const yaEstabaSeleccionada = card.classList.contains('selected');
-
-            todas.forEach(c => {
-                c.classList.remove('selected');
-                c.querySelector('.emotion-mark').innerHTML = '( &nbsp;&nbsp;&nbsp; )';
-            });
-
+            todas.forEach(c => { c.classList.remove('selected'); c.querySelector('.emotion-mark').innerHTML = '( &nbsp;&nbsp;&nbsp; )'; });
             if (!yaEstabaSeleccionada) {
                 card.classList.add('selected');
                 card.querySelector('.emotion-mark').innerHTML = '( ✔️ )';
-            }
+                sfx.mood(); burstFrom(card, 35, 1.1); floatEmoji(card, card.querySelector('span').textContent);
+            } else { sfx.uncheck(); }
+            updateProgress();
         }
 
-        // --- 2. INTERACTIVIDAD DE CHECKBOXES ---
+        function celebrarCheck(item, marcado) {
+            if (marcado) {
+                sfx.check(); const b = item.querySelector('.checkbox-box');
+                burstFrom(b, 18); floatEmoji(b, rnd(FLOATS)); mostrarMensaje('🌟 ' + rnd(PRAISE));
+            } else { sfx.uncheck(); }
+            updateProgress();
+        }
         function toggleCheck(item) {
             item.classList.toggle('checked');
+            celebrarCheck(item, item.classList.contains('checked'));
         }
-
         function toggleRadioCheck(item, containerId) {
             const container = document.getElementById(containerId);
             const items = container.querySelectorAll('.check-item');
             const estabaMarcado = item.classList.contains('checked');
-
             items.forEach(el => el.classList.remove('checked'));
-            if (!estabaMarcado) {
-                item.classList.add('checked');
-            }
+            if (!estabaMarcado) { item.classList.add('checked'); }
+            celebrarCheck(item, !estabaMarcado);
         }
 
-        // --- 3. INTERACTIVIDAD DE ESTRELLAS ---
         let estrellasActuales = 0;
         function calificarEstrellas(valor) {
             const botones = document.querySelectorAll('#stars-container .star-btn');
-            if (estrellasActuales === valor) {
-                estrellasActuales = 0;
-            } else {
-                estrellasActuales = valor;
-            }
-            botones.forEach((btn, idx) => {
-                if (idx < estrellasActuales) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-            });
+            estrellasActuales = (estrellasActuales === valor) ? 0 : valor;
+            botones.forEach((btn, idx) => { btn.classList.toggle('active', idx < estrellasActuales); });
+            if (estrellasActuales > 0) {
+                sfx.star(estrellasActuales); burstFrom(botones[estrellasActuales - 1], 12 + estrellasActuales * 6);
+                if (estrellasActuales === 5) { mostrarMensaje('🌟 ¡Entendiste todo súper bien!'); burstFrom(botones[2], 50, 1.3); }
+            } else { sfx.uncheck(); }
+            updateProgress();
         }
 
-        // --- 4. ESCENA FAVORITA: ARRASTRAR, ELEGIR Y DIBUJAR ---
         const sceneBox = document.getElementById('scene-canvas-box');
         const stickersLayer = document.getElementById('placed-stickers-layer');
         const placeholder = document.getElementById('scene-placeholder');
@@ -573,6 +307,7 @@
         const ctx = canvas.getContext('2d');
         let dibujando = false;
         let hayContenidoEnEscena = false;
+        let ultimoBrillo = 0;
 
         function ajustarCanvas() {
             const rect = sceneBox.getBoundingClientRect();
@@ -595,10 +330,16 @@
             const rect = canvas.getBoundingClientRect();
             const clienteX = e.touches ? e.touches[0].clientX : e.clientX;
             const clienteY = e.touches ? e.touches[0].clientY : e.clientY;
-            return {
-                x: clienteX - rect.left,
-                y: clienteY - rect.top
-            };
+            return { x: clienteX - rect.left, y: clienteY - rect.top, cx: clienteX, cy: clienteY };
+        }
+        function brillo(pos) {
+            const t = performance.now();
+            if (t - ultimoBrillo > 90) { ultimoBrillo = t; burst(pos.cx, pos.cy, 2, .3); sfx.sparkle(); }
+        }
+        function terminarTrazo() {
+            if (!dibujando) return;
+            dibujando = false;
+            updateProgress();
         }
 
         canvas.addEventListener('mousedown', (e) => {
@@ -613,8 +354,9 @@
             const pos = obtenerPosicion(e);
             ctx.lineTo(pos.x, pos.y);
             ctx.stroke();
+            brillo(pos);
         });
-        window.addEventListener('mouseup', () => { dibujando = false; });
+        window.addEventListener('mouseup', terminarTrazo);
 
         canvas.addEventListener('touchstart', (e) => {
             dibujando = true;
@@ -628,23 +370,17 @@
             const pos = obtenerPosicion(e);
             ctx.lineTo(pos.x, pos.y);
             ctx.stroke();
+            brillo(pos);
         }, { passive: true });
-        window.addEventListener('touchend', () => { dibujando = false; });
+        window.addEventListener('touchend', terminarTrazo);
 
         function iniciarArrastre(e) {
             const btn = e.currentTarget;
             e.dataTransfer.setData('emoji', btn.dataset.emoji);
             e.dataTransfer.setData('label', btn.dataset.label);
         }
-
-        function permitirSoltar(e) {
-            e.preventDefault();
-            sceneBox.classList.add('drop-zone-active');
-        }
-
-        function salirSoltar() {
-            sceneBox.classList.remove('drop-zone-active');
-        }
+        function permitirSoltar(e) { e.preventDefault(); sceneBox.classList.add('drop-zone-active'); }
+        function salirSoltar() { sceneBox.classList.remove('drop-zone-active'); }
 
         function soltarElemento(e) {
             e.preventDefault();
@@ -652,7 +388,6 @@
             const emoji = e.dataTransfer.getData('emoji');
             const label = e.dataTransfer.getData('label');
             if (!emoji) return;
-
             const rect = sceneBox.getBoundingClientRect();
             const x = Math.max(10, Math.min(e.clientX - rect.left - 40, rect.width - 105));
             const y = Math.max(10, Math.min(e.clientY - rect.top - 30, rect.height - 95));
@@ -673,16 +408,13 @@
             sticker.className = 'placed-sticker pointer-events-auto bg-sky-50/95 border-2 border-sky-300 rounded-2xl px-3.5 py-2 shadow-sm flex flex-col items-center';
             sticker.style.left = `${x}px`;
             sticker.style.top = `${y}px`;
-
             sticker.innerHTML = `
-                <button type="button" onclick="this.parentElement.remove()" class="remove-sticker-btn no-print absolute -top-2.5 -right-2.5 bg-rose-500 text-white rounded-full w-6 h-6 text-sm font-bold flex items-center justify-center shadow cursor-pointer">×</button>
+                <button type="button" onclick="this.parentElement.remove(); sfx.uncheck(); updateProgress();" class="remove-sticker-btn no-print absolute -top-2.5 -right-2.5 bg-rose-500 text-white rounded-full w-6 h-6 text-sm font-bold flex items-center justify-center shadow cursor-pointer">×</button>
                 <span class="text-4xl leading-none">${emoji}</span>
                 <span class="text-xs font-extrabold text-sky-900 mt-1 whitespace-nowrap">${label}</span>
             `;
-
             let moviendo = false;
             let offsetX = 0, offsetY = 0;
-
             const iniciarMovimiento = (ev) => {
                 if (ev.target.tagName === 'BUTTON') return;
                 moviendo = true;
@@ -692,7 +424,6 @@
                 offsetX = clientX - sRect.left;
                 offsetY = clientY - sRect.top;
             };
-
             const moverSticker = (ev) => {
                 if (!moviendo) return;
                 const boxRect = sceneBox.getBoundingClientRect();
@@ -705,18 +436,16 @@
                 sticker.style.left = `${nuevoX}px`;
                 sticker.style.top = `${nuevoY}px`;
             };
-
             const detenerMovimiento = () => { moviendo = false; };
-
             sticker.addEventListener('mousedown', iniciarMovimiento);
             window.addEventListener('mousemove', moverSticker);
             window.addEventListener('mouseup', detenerMovimiento);
-
             sticker.addEventListener('touchstart', iniciarMovimiento, { passive: true });
             window.addEventListener('touchmove', moverSticker, { passive: true });
             window.addEventListener('touchend', detenerMovimiento);
-
             stickersLayer.appendChild(sticker);
+            sfx.pop(); burstFrom(sticker, 16); floatEmoji(sticker, emoji);
+            updateProgress();
         }
 
         function limpiarEscena() {
@@ -725,6 +454,7 @@
             document.getElementById('scene-description').value = '';
             hayContenidoEnEscena = false;
             placeholder.classList.remove('hidden');
+            sfx.clear(); updateProgress();
         }
 
         function limpiarFicha() {
@@ -740,7 +470,6 @@
             mostrarMensaje('Ficha reiniciada y lista para completar');
         }
 
-        // --- 5. DESCARGA DE PDF CON RESPUESTAS ---
         function mostrarMensaje(texto, esError = false) {
             const toast = document.getElementById('status-toast');
             toast.textContent = texto;
@@ -748,9 +477,8 @@
                 esError ? 'bg-red-600 text-white' : 'bg-emerald-600 text-white'
             }`;
             toast.classList.remove('hidden');
-            setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 4000);
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => { toast.classList.add('hidden'); }, 4000);
         }
 
         function descargarPDF() {
@@ -769,16 +497,11 @@
 
             const noPrintEls = elemento.querySelectorAll('.no-print');
             noPrintEls.forEach(el => el.style.display = 'none');
-            if (!hayContenidoEnEscena) {
-                placeholder.style.display = 'none';
-            }
+            if (!hayContenidoEnEscena) { placeholder.style.display = 'none'; }
 
             const inputs = elemento.querySelectorAll('input[type="text"]');
             const placeholdersGuardados = [];
-            inputs.forEach((inp, i) => {
-                placeholdersGuardados[i] = inp.placeholder;
-                inp.placeholder = '';
-            });
+            inputs.forEach((inp, i) => { placeholdersGuardados[i] = inp.placeholder; inp.placeholder = ''; });
 
             const clasesOriginales = elemento.className;
             document.documentElement.style.fontSize = '15px';
@@ -799,9 +522,7 @@
                 .set(opciones)
                 .from(elemento)
                 .save()
-                .then(() => {
-                    mostrarMensaje('¡PDF descargado con tus respuestas!');
-                })
+                .then(() => { bigCelebration(); mostrarMensaje('🎉 ¡PDF descargado con tus respuestas!'); })
                 .catch((err) => {
                     console.error('Error al generar PDF:', err);
                     mostrarMensaje('Hubo un problema al generar el PDF. Intenta de nuevo.', true);
@@ -811,17 +532,144 @@
                     elemento.className = clasesOriginales;
                     elemento.style.boxShadow = '';
                     noPrintEls.forEach(el => el.style.display = '');
-                    if (!hayContenidoEnEscena) {
-                        placeholder.style.display = '';
-                    }
-                    inputs.forEach((inp, i) => {
-                        inp.placeholder = placeholdersGuardados[i];
-                    });
+                    if (!hayContenidoEnEscena) { placeholder.style.display = ''; }
+                    inputs.forEach((inp, i) => { inp.placeholder = placeholdersGuardados[i]; });
                     boton.disabled = false;
                     boton.classList.remove('opacity-75', 'cursor-wait');
                     textoBoton.textContent = 'Descargar PDF con Respuestas';
                 });
         }
+
+        // ===== EFECTOS: sonido (Web Audio), confeti, progreso =====
+        let soundOn = true, actx = null;
+        function ac() {
+            if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); }
+            if (actx.state === 'suspended') actx.resume();
+            return actx;
+        }
+        function tone(f, t0, d, type = 'sine', v = 0.18, slideTo) {
+            if (!soundOn) return;
+            const a = ac(); if (!a) return;
+            const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+            o.type = type; o.frequency.setValueAtTime(f, t);
+            if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + d);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(v, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+            o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.05);
+        }
+        const N = { C5: 523.25, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, E6: 1318.5, G6: 1568 };
+        const sfx = {
+            check() { tone(N.G5, 0, .12, 'triangle', .2); tone(N.C6, .07, .18, 'triangle', .2); },
+            uncheck() { tone(330, 0, .14, 'sine', .15, 200); },
+            mood() { [N.C5, N.E5, N.G5, N.C6, N.E6].forEach((f, i) => tone(f, i * .08, .22, 'triangle', .2)); },
+            clear() { tone(900, 0, .3, 'sine', .12, 200); },
+            mic() { tone(N.A5, 0, .1, 'square', .08); tone(N.E6, .1, .12, 'square', .08); },
+            hello() { tone(N.E5, 0, .1, 'triangle', .18); tone(N.G5, .1, .1, 'triangle', .18); tone(N.C6, .2, .2, 'triangle', .18); },
+            progress() { tone(N.E6, 0, .1, 'sine', .15); tone(N.G6, .09, .16, 'sine', .15); },
+            star(n) { for (let i = 0; i < n; i++) tone([N.C5,N.E5,N.G5,N.C6,N.E6][i], i * .07, .16, 'triangle', .2); },
+            pop() { tone(500, 0, .1, 'sine', .18, 900); },
+            sparkle() { tone(1800 + Math.random() * 1200, 0, .06, 'sine', .04); },
+            win() {
+                [N.C5, N.E5, N.G5, N.C6, N.G5, N.C6, N.E6, N.G6].forEach((f, i) => tone(f, i * .11, .3, 'triangle', .22));
+                tone(N.C6, .95, .6, 'sine', .18); tone(N.E6, .95, .6, 'sine', .14);
+            }
+        };
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+            if (soundOn) sfx.check();
+        }
+
+        const cv = document.getElementById('confetti-canvas'), cx = cv.getContext('2d');
+        const COLORS = ['#f59e0b', '#fbbf24', '#ef4444', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6', '#fde047'];
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let parts = [], raf = null;
+        function sizeConfetti() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+        sizeConfetti(); window.addEventListener('resize', sizeConfetti);
+        function burst(x, y, n = 40, power = 1) {
+            if (reduceMotion) n = Math.min(n, 8);
+            for (let i = 0; i < n; i++) {
+                parts.push({ x, y, vx: (Math.random() - .5) * 12 * power, vy: -(Math.random() * 10 + 4) * power,
+                    w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * 6.28, vr: (Math.random() - .5) * .4,
+                    c: COLORS[Math.floor(Math.random() * COLORS.length)], life: 0, max: 80 + Math.random() * 50, star: Math.random() < .2 });
+            }
+            if (!raf) raf = requestAnimationFrame(tick);
+        }
+        function tick() {
+            raf = null;
+            cx.clearRect(0, 0, cv.width, cv.height);
+            parts = parts.filter(p => p.life < p.max && p.y < cv.height + 40);
+            for (const p of parts) {
+                p.life++; p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+                cx.save(); cx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+                cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+                if (p.star) { cx.font = '18px sans-serif'; cx.fillText('⭐', -9, 6); } else { cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+                cx.restore();
+            }
+            if (parts.length) raf = requestAnimationFrame(tick);
+        }
+        function burstFrom(el, n = 25, power = 1) {
+            const r = el.getBoundingClientRect();
+            burst(r.left + r.width / 2, r.top + r.height / 2, n, power);
+        }
+        function floatEmoji(el, emoji) {
+            const r = el.getBoundingClientRect();
+            const s = document.createElement('span');
+            s.className = 'float-emoji'; s.textContent = emoji;
+            s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = r.top + 'px';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1000);
+        }
+        function bigCelebration() {
+            sfx.win();
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => burst(Math.random() * window.innerWidth, window.innerHeight * .35, 55, 1.3), i * 250);
+            }
+        }
+
+        const PRAISE = ['¡Genial!', '¡Súper!', '¡Muy bien!', '¡Excelente!', '¡Eres un superlector!', '¡Así se hace!'];
+        const FLOATS = ['⭐', '✨', '🌟', '🎉'];
+        const STEPS = [['emo', '🎨'], ['esc', '🖼️'], ['sent', '🎧'], ['pens', '🧠'], ['reto', '🚀']];
+        let lastDone = 0, celebrated = false;
+        const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+        function stepDone(k) {
+            if (k === 'emo') return !!document.querySelector('#emotions-container .emotion-card.selected');
+            if (k === 'esc') return hayContenidoEnEscena;
+            if (k === 'sent') return !!document.querySelector('#sec-sentidos .check-item.checked');
+            if (k === 'pens') return estrellasActuales > 0 && !!document.querySelector('#pregunta-3b .check-item.checked');
+            return document.getElementById('input-reto-1').value.trim().length > 0;
+        }
+        function updateProgress() {
+            const done = STEPS.filter(s => stepDone(s[0])).length;
+            document.getElementById('progress-count').textContent = done + '/5';
+            document.getElementById('progress-fill').style.width = (done * 20) + '%';
+            document.getElementById('progress-text').textContent =
+                done === 0 ? '¡Empieza tu aventura!' : done < 5 ? '¡Vas muy bien, sigue así!' : '🏆 ¡Misión cumplida, superlector!';
+            STEPS.forEach((s, i) => {
+                const el = document.getElementById('pstep-' + i), on = stepDone(s[0]);
+                const was = el.classList.contains('pstar-on');
+                el.classList.toggle('pstar-on', on); el.classList.toggle('pstar-off', !on);
+                if (on && !was) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+            });
+            if (done > lastDone && done < 5) setTimeout(sfx.progress, 220);
+            if (done === 5 && !celebrated) {
+                celebrated = true;
+                setTimeout(() => { bigCelebration(); mostrarMensaje('🏆 ¡Completaste toda tu ficha!'); }, 300);
+            }
+            if (done < 5) celebrated = false;
+            lastDone = done;
+        }
+        document.getElementById('progress-stars').innerHTML =
+            STEPS.map((s, i) => `<span id="pstep-${i}" class="pstar-off">${s[1]}</span>`).join('');
+        document.getElementById('input-reto-1').addEventListener('input', updateProgress);
+        document.getElementById('input-nombre').addEventListener('change', function () {
+            const v = this.value.trim();
+            if (v) { sfx.hello(); mostrarMensaje('👋 ¡Hola, ' + v + '!'); burstFrom(this, 20); }
+        });
+        updateProgress();
+
     </script>
 </body>
 </html>
